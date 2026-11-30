@@ -1,0 +1,81 @@
+<Project>
+  <!-- Imported after NuGet buildTransitive targets so unpackaged WinUI 3 builds
+       succeed with standalone .NET 10 SDK without Visual Studio AppxPackage tasks. -->
+  <Target Name="CopyLocalFilesOutputGroup"
+          DependsOnTargets="$(CopyLocalFilesOutputGroupDependsOn)"
+          Returns="@(CopyLocalFilesOutputGroupOutput)">
+    <ItemGroup>
+      <CopyLocalFilesOutputGroupOutput Include="@(ReferenceCopyLocalPaths)"
+                                       Condition="'%(ReferenceCopyLocalPaths.Extension)' != '.xml'">
+        <TargetPath>%(ReferenceCopyLocalPaths.DestinationSubDirectory)%(ReferenceCopyLocalPaths.Filename)%(ReferenceCopyLocalPaths.Extension)</TargetPath>
+      </CopyLocalFilesOutputGroupOutput>
+    </ItemGroup>
+  </Target>
+
+  <Target Name="GetMrtPackagingOutputs" Returns="@(PackagingOutputs)" />
+  <Target Name="_GetPackageArchitecture" />
+  <Target Name="_ValidateConfiguration" />
+  <Target Name="_GetDefaultResourceLanguage" Returns="en-US">
+    <PropertyGroup>
+      <DefaultResourceLanguage>en-US</DefaultResourceLanguage>
+    </PropertyGroup>
+  </Target>
+
+  <!-- Ensure compiled XBF files are copied alongside the executable in both OutDir and PublishDir -->
+  <Target Name="CopyXbfToOutputAndPublish" AfterTargets="CopyFilesToOutputDirectory;Publish">
+    <ItemGroup>
+      <_BuiltXbfFiles Include="$(IntermediateOutputPath)**\*.xbf" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_BuiltXbfFiles)"
+          DestinationFiles="@(_BuiltXbfFiles->'$(OutDir)%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+    <Copy Condition="'$(PublishDir)' != ''"
+          SourceFiles="@(_BuiltXbfFiles)"
+          DestinationFiles="@(_BuiltXbfFiles->'$(PublishDir)%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+  </Target>
+
+  <!-- Merge WinUI 3 .pri + app .xbf into resources.pri for unpackaged OutDir (dotnet build / dotnet run) -->
+  <Target Name="GenerateUnpackagedResourcesPriOutDir" AfterTargets="CopyXbfToOutputAndPublish" Condition="'$(MakePriExeFullPath)' != '' and Exists('$(OutDir)')">
+    <PropertyGroup>
+      <_OutPriCfg>$(IntermediateOutputPath)verci_out_priconfig.xml</_OutPriCfg>
+    </PropertyGroup>
+    <RemoveDir Directories="$(OutDir)Microsoft.UI.Xaml" Condition="Exists('$(OutDir)Microsoft.UI.Xaml')" />
+    <Delete Files="$(OutDir)resources.pri" Condition="Exists('$(OutDir)resources.pri')" />
+    <Exec Command="&quot;$(MakePriExeFullPath)&quot; createconfig /cf &quot;$(_OutPriCfg)&quot; /dq en-US /pv 10.0.0 /o" />
+    <Exec Command="&quot;$(MakePriExeFullPath)&quot; new /pr &quot;$([System.IO.Path]::GetFullPath('$(OutDir)').TrimEnd('\'))&quot; /cf &quot;$(_OutPriCfg)&quot; /in &quot;$(ProjectName)&quot; /of &quot;$(OutDir)resources.pri&quot; /o" />
+  </Target>
+
+  <!-- Publish does not reliably run the same post-copy hook as build. Copy the
+       already merged app PRI from OutDir after Publish and validate it below. -->
+  <Target Name="CopyUnpackagedResourcesPriToPublishDir"
+          AfterTargets="GenerateUnpackagedResourcesPriOutDir"
+          Condition="'$(PublishDir)' != '' and '$(WindowsPackageType)' == 'None'">
+    <Error Condition="'$(OutDir)' == '' or !Exists('$(OutDir)resources.pri')"
+           Text="The build resource map is missing at '$(OutDir)resources.pri'; cannot create an unpackaged WinUI publish." />
+    <MakeDir Directories="$(PublishDir)" />
+    <Copy Condition="Exists('$(OutDir)resources.pri')"
+          SourceFiles="$(OutDir)resources.pri"
+          DestinationFiles="$(PublishDir)resources.pri"
+          SkipUnchangedFiles="false" />
+  </Target>
+
+  <!-- An unpackaged WinUI 3 app needs the merged app resource map at runtime.
+       Failing the build here is preferable to shipping an EXE that crashes while
+       resolving XamlControlsResources/themeresources.xaml. -->
+  <Target Name="ValidateUnpackagedWinUIBuildResourceMap"
+          AfterTargets="GenerateUnpackagedResourcesPriOutDir"
+          Condition="'$(WindowsPackageType)' == 'None' and '$(DesignTimeBuild)' != 'true'">
+    <Error Condition="'$(MakePriExeFullPath)' == '' or !Exists('$(MakePriExeFullPath)')"
+           Text="MakePri.exe is required to build this unpackaged WinUI 3 app. Install the Windows SDK and rebuild; without MakePri, WinUI cannot resolve themeresources.xaml." />
+    <Error Condition="'$(OutDir)' != '' and !Exists('$(OutDir)resources.pri')"
+           Text="The unpackaged WinUI resource map was not generated at '$(OutDir)resources.pri'. Refusing to produce a build that will fail to load XamlControlsResources." />
+  </Target>
+
+  <Target Name="ValidateUnpackagedWinUIPublishResourceMap"
+          AfterTargets="CopyUnpackagedResourcesPriToPublishDir"
+          Condition="'$(WindowsPackageType)' == 'None' and '$(PublishDir)' != '' and '$(DesignTimeBuild)' != 'true'">
+    <Error Condition="!Exists('$(PublishDir)resources.pri')"
+           Text="The published WinUI resource map was not generated at '$(PublishDir)resources.pri'. Refusing to produce a portable app that will fail to load XamlControlsResources." />
+  </Target>
+</Project>

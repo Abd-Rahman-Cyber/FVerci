@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="SkiaSharp" Version="2.88.9" />
+    <PackageReference Include="HarfBuzzSharp" Version="7.3.0.3" />
+    <Compile Include="..\..\src\FVerci\Services\LyricsService.cs" Link="Source\LyricsService.cs" />
+    <Compile Include="..\..\src\FVerci\Models\LyricLine.cs" Link="Source\LyricLine.cs" />
+    <Compile Include="..\..\src\FVerci\Models\AppSettings.cs" Link="Source\AppSettings.cs" />
+    <Compile Include="..\..\src\FVerci\Core\AppLogger.cs" Link="Source\AppLogger.cs" />
+    <Compile Include="..\..\src\FVerci\Core\TrayPolicy.cs" Link="Source\TrayPolicy.cs" />
+    <Compile Include="..\..\src\FVerci\Core\CoalescingRefreshGate.cs" Link="Source\CoalescingRefreshGate.cs" />
+    <Compile Include="..\..\src\FVerci\Renderers\ILyricRenderer.cs" Link="Source\Renderers\ILyricRenderer.cs" />
+    <Compile Include="..\..\src\FVerci\Renderers\CodestyleRenderer.cs" Link="Source\Renderers\CodestyleRenderer.cs" />
+    <Compile Include="..\..\src\FVerci\Renderers\BranchesRenderer.cs" Link="Source\Renderers\BranchesRenderer.cs" />
+    <Compile Include="..\..\src\FVerci\Renderers\ConstellationRenderer.cs" Link="Source\Renderers\ConstellationRenderer.cs" />
+    <Compile Include="..\..\src\FVerci\Renderers\AppleDesignRenderer.cs" Link="Source\Renderers\AppleDesignRenderer.cs" />
+    <Compile Include="..\..\src\FVerci\Renderers\FisheyeRenderer.cs" Link="Source\Renderers\FisheyeRenderer.cs" />
+    <Compile Include="..\..\src\FVerci\Renderers\KineticTypeRenderer.cs" Link="Source\Renderers\KineticTypeRenderer.cs" />
+    <Compile Include="..\..\src\FVerci\Renderers\ShipRenderer.cs" Link="Source\Renderers\ShipRenderer.cs" />
+    <Compile Include="..\..\src\FVerci\Renderers\VisualRenderer.cs" Link="Source\Renderers\VisualRenderer.cs" />
+    <Compile Include="..\..\src\FVerci\Renderers\NativeDesignRenderer.cs" Link="Source\Renderers\NativeDesignRenderer.cs" />
+    <Compile Include="..\..\src\FVerci\Renderers\NativeDesignMapRenderer.cs" Link="Source\Renderers\NativeDesignMapRenderer.cs" />
+  </ItemGroup>
+</Project>

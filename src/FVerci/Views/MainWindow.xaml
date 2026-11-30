@@ -1,0 +1,637 @@
+<Window
+    x:Class="Verci.Views.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:skia="using:SkiaSharp.Views.Windows"
+    xmlns:tb="using:H.NotifyIcon"
+    Title="Verci">
+
+    <Grid Background="#030407">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="70" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- System Tray Icon -->
+        <tb:TaskbarIcon x:Name="TrayIcon"
+                        ToolTipText="Verci Lyrics"
+                        NoLeftClickDelay="True">
+            <tb:TaskbarIcon.ContextFlyout>
+                <MenuFlyout x:Name="TrayMenu" />
+            </tb:TaskbarIcon.ContextFlyout>
+        </tb:TaskbarIcon>
+
+        <!-- Main Body: Sidebar + Content -->
+        <Grid Grid.Row="0" Grid.RowSpan="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="0" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Left Sidebar -->
+            <Grid Grid.Column="0"
+                  Visibility="Collapsed"
+                  Background="{StaticResource VerciSurfaceBrush}"
+                  BorderBrush="{StaticResource VerciBorderBrush}"
+                  BorderThickness="0,0,1,0"
+                  Padding="12,16">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <StackPanel Spacing="4">
+                    <TextBlock Text="CUSTOMIZE"
+                               FontSize="10"
+                               FontWeight="SemiBold"
+                               CharacterSpacing="80"
+                               Foreground="{StaticResource VerciTextSecondaryBrush}"
+                               Margin="10,0,0,6" />
+
+                    <Button Tag="0" Click="OnNavClicked" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="12,9" CornerRadius="8" Background="#22222A" BorderThickness="0">
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <FontIcon Glyph="&#xE790;" FontSize="14" />
+                            <TextBlock Text="Visual Styles" FontSize="13" />
+                        </StackPanel>
+                    </Button>
+
+                    <Button Tag="1" Click="OnNavClicked" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="12,9" CornerRadius="8" Background="Transparent" BorderThickness="0">
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <FontIcon Glyph="&#xE771;" FontSize="14" />
+                            <TextBlock Text="Aesthetics" FontSize="13" />
+                        </StackPanel>
+                    </Button>
+
+                    <Button Tag="2" Click="OnNavClicked" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="12,9" CornerRadius="8" Background="Transparent" BorderThickness="0">
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <FontIcon Glyph="&#xE8D2;" FontSize="14" />
+                            <TextBlock Text="Typography" FontSize="13" />
+                        </StackPanel>
+                    </Button>
+
+                    <Button Tag="3" Click="OnNavClicked" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="12,9" CornerRadius="8" Background="Transparent" BorderThickness="0">
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <FontIcon Glyph="&#xE7F4;" FontSize="14" />
+                            <TextBlock Text="Displays &amp; Window" FontSize="13" />
+                        </StackPanel>
+                    </Button>
+
+                    <Button Tag="4" Click="OnNavClicked" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="12,9" CornerRadius="8" Background="Transparent" BorderThickness="0">
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <FontIcon Glyph="&#xE9D9;" FontSize="14" />
+                            <TextBlock Text="Sync &amp; Diagnostics" FontSize="13" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+
+                <!-- Now Playing Mini Card -->
+                <Border Grid.Row="1"
+                        Background="{StaticResource VerciSurfaceElevatedBrush}"
+                        BorderBrush="{StaticResource VerciBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="10"
+                        Padding="12">
+                    <StackPanel Spacing="6">
+                        <TextBlock x:Name="NowPlayingTitle"
+                                   Text="No track playing"
+                                   FontSize="12"
+                                   FontWeight="SemiBold"
+                                   TextTrimming="CharacterEllipsis"
+                                   Foreground="{StaticResource VerciTextPrimaryBrush}" />
+                        <TextBlock x:Name="NowPlayingArtist"
+                                   Text="Play Spotify or Apple Music"
+                                   FontSize="11"
+                                   TextTrimming="CharacterEllipsis"
+                                   Foreground="{StaticResource VerciTextSecondaryBrush}" />
+                        <TextBlock x:Name="LyricsStatusLabel"
+                                   Text="Waiting for music..."
+                                   FontSize="10"
+                                   Foreground="#FF5F57"
+                                   TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Content Area -->
+            <ScrollViewer Grid.Column="1" Padding="0,0,0,36">
+                <StackPanel Spacing="0">
+
+                    <!-- SECTION 0: VISUAL STYLES -->
+                    <StackPanel x:Name="SectionStyles" Spacing="0">
+                        <Border x:Name="PreviewCard" Background="#122F57" Height="522"
+                                BorderThickness="0" CornerRadius="0">
+                            <Grid>
+                                <Border IsHitTestVisible="False">
+                                    <Border.Background>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                            <GradientStop Color="#00030407" Offset="0" />
+                                            <GradientStop Color="#00030407" Offset="0.56" />
+                                            <GradientStop Color="#FF030407" Offset="1" />
+                                        </LinearGradientBrush>
+                                    </Border.Background>
+                                </Border>
+                                <skia:SKXamlCanvas x:Name="PreviewCanvas"
+                                                   PaintSurface="OnPaintPreviewSurface" />
+                                <Border HorizontalAlignment="Left" VerticalAlignment="Top"
+                                        Margin="16" Padding="8,3" CornerRadius="6"
+                                        Background="#6618202C" Visibility="Collapsed">
+                                    <TextBlock x:Name="PreviewBadgeText"
+                                               Text="LIVE PREVIEW"
+                                               FontSize="10"
+                                               FontWeight="SemiBold"
+                                               Foreground="#D4DCE7" />
+                                </Border>
+                                <StackPanel x:Name="ActiveStyleInfo" Spacing="5" Margin="56,230,220,0"
+                                            HorizontalAlignment="Left" VerticalAlignment="Top">
+                                    <TextBlock x:Name="StyleCategoryText" Text="Motion scenes"
+                                               FontSize="12" Foreground="#D6D0D9" />
+                                    <TextBlock x:Name="ActiveStyleTitle" Text="Constellation"
+                                               FontSize="36" FontFamily="Georgia" FontWeight="SemiBold" />
+                                    <TextBlock x:Name="ActiveStyleDescription"
+                                               Text="Each line traced as a constellation, star by star."
+                                               FontSize="14" Foreground="#D6D0D9" />
+                                    <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,17,0,0">
+                                        <Button x:Name="HeroUseStyleButton" Content="Use Style"
+                                                Click="OnHeroSelectStyleClicked" />
+                                        <ToggleButton x:Name="HeroPinStyleButton" Content="Pin"
+                                                      Click="OnHeroPinStyleClicked" />
+                                    </StackPanel>
+                                </StackPanel>
+                                <StackPanel x:Name="StyleDotsPanel" Orientation="Horizontal"
+                                            HorizontalAlignment="Center" VerticalAlignment="Bottom"
+                                            Spacing="5" Margin="0,0,0,86" />
+                                <Button Tag="-1" Click="OnCycleStyleClicked"
+                                        HorizontalAlignment="Left" VerticalAlignment="Top"
+                                        Margin="24,64,0,0" Width="40" Height="44" MinWidth="40"
+                                        Padding="0" Foreground="#DDE8F4"
+                                        Background="Transparent" BorderThickness="0">
+                                    <Path Data="M 14,2 L 2,20 L 14,38" Width="18" Height="40"
+                                          Stretch="Fill" Stroke="#DDE8F4" StrokeThickness="2.5" />
+                                </Button>
+                                <Button Tag="1" Click="OnCycleStyleClicked"
+                                        HorizontalAlignment="Right" VerticalAlignment="Top"
+                                        Margin="0,64,24,0" Width="40" Height="44" MinWidth="40"
+                                        Padding="0" Foreground="#DDE8F4"
+                                        Background="Transparent" BorderThickness="0">
+                                    <Path Data="M 4,2 L 16,20 L 4,38" Width="18" Height="40"
+                                          Stretch="Fill" Stroke="#DDE8F4" StrokeThickness="2.5" />
+                                </Button>
+                            </Grid>
+                        </Border>
+
+                        <TextBlock Text="All styles" FontSize="24" FontWeight="SemiBold"
+                                   Margin="56,0,0,0" />
+
+                        <Grid x:Name="StylesGrid" Margin="56,28,56,0" ColumnSpacing="32" RowSpacing="36">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <!-- Style cards populated in code-behind for clean event binding -->
+                        </Grid>
+                    </StackPanel>
+
+                </StackPanel>
+            </ScrollViewer>
+
+            <Border x:Name="SettingsPopover" Grid.Column="1"
+                    HorizontalAlignment="Right" VerticalAlignment="Top"
+                    Margin="0,72,20,0" Width="320" MaxHeight="660"
+                    Background="#E00B0A11" BorderBrush="#443F3C4D"
+                    BorderThickness="1" CornerRadius="24" Padding="16"
+                    Visibility="Collapsed">
+                <ScrollViewer MaxHeight="620" VerticalScrollBarVisibility="Auto">
+                    <StackPanel Spacing="14">
+
+                    <!-- Size has its own panel in the original app. -->
+                    <StackPanel x:Name="SectionSize" Spacing="18" Visibility="Collapsed">
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="A" FontSize="12" VerticalAlignment="Center" />
+                            <Slider x:Name="FontSizeSlider" Grid.Column="1" Minimum="0.5" Maximum="1.5" Value="1"
+                                    ValueChanged="OnFontSizeChanged" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="2" Text="A" FontSize="22" VerticalAlignment="Center" />
+                        </Grid>
+                        <Grid>
+                            <TextBlock x:Name="FontSizeLabel" Text="100%" FontSize="12"
+                                       Foreground="{StaticResource VerciTextSecondaryBrush}" VerticalAlignment="Center" />
+                            <Button Content="Reset" Click="OnResetFontSizeClicked" HorizontalAlignment="Right"
+                                    FontSize="11" Padding="10,4" Background="#241A1822"
+                                    BorderBrush="#334B4656" BorderThickness="1" CornerRadius="12" />
+                        </Grid>
+                    </StackPanel>
+
+                    <!-- SECTION 1: AESTHETICS -->
+                    <StackPanel x:Name="SectionAesthetics" Width="261" Margin="10,0,15,0"
+                                Spacing="7" HorizontalAlignment="Left" Visibility="Collapsed">
+                        <Grid Width="261" Height="56" HorizontalAlignment="Left">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="80" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                                <TextBlock Text="Match the album cover" FontSize="14" FontWeight="SemiBold" />
+                                <TextBlock Text="Colors follow whatever is playing." FontSize="12"
+                                           Foreground="{StaticResource VerciTextSecondaryBrush}" />
+                            </StackPanel>
+                            <ToggleSwitch x:Name="MatchAlbumToggle" Grid.Column="1" Width="80" MinWidth="52" Height="32"
+                                          HorizontalAlignment="Right" VerticalAlignment="Center"
+                                          OnContent="" OffContent="" Toggled="OnMatchAlbumToggled" />
+                        </Grid>
+                        <Border Height="1" Background="#332D2B34" />
+
+                        <Grid Height="34" HorizontalAlignment="Stretch">
+                            <TextBlock Text="Lyric text" FontSize="14" VerticalAlignment="Center" />
+                            <Button x:Name="LyricColorSwatch" Content="" Width="24" Height="24" MinWidth="24"
+                                    HorizontalAlignment="Right" Padding="0" CornerRadius="12"
+                                    Background="#FFFFFFFF" BorderBrush="#66FFFFFF" BorderThickness="1">
+                                <Button.Flyout>
+                                    <Flyout Placement="Bottom">
+                                        <StackPanel Width="180" Spacing="8">
+                                            <TextBlock Text="Lyric text color" FontSize="12" />
+                                            <ColorPicker x:Name="LyricColorPicker" ColorChanged="OnColorPickerChanged" IsAlphaEnabled="False" IsMoreButtonVisible="False" />
+                                            <TextBox x:Name="LyricColorBox" Text="#FFFFFF" PlaceholderText="#FFFFFF"
+                                                     TextChanged="OnColorHexChanged" />
+                                        </StackPanel>
+                                    </Flyout>
+                                </Button.Flyout>
+                            </Button>
+                        </Grid>
+                        <Grid Height="34" HorizontalAlignment="Stretch">
+                            <TextBlock Text="Highlight" FontSize="14" VerticalAlignment="Center" />
+                            <Button x:Name="HighlightColorSwatch" Content="" Width="24" Height="24" MinWidth="24"
+                                    HorizontalAlignment="Right" Padding="0" CornerRadius="12"
+                                    Background="#FFFF5F57" BorderBrush="#66FFFFFF" BorderThickness="1">
+                                <Button.Flyout>
+                                    <Flyout Placement="Bottom">
+                                        <StackPanel Width="180" Spacing="8">
+                                            <TextBlock Text="Highlight color" FontSize="12" />
+                                            <ColorPicker x:Name="HighlightColorPicker" ColorChanged="OnColorPickerChanged" IsAlphaEnabled="False" IsMoreButtonVisible="False" />
+                                            <TextBox x:Name="HighlightColorBox" Text="#FF5F57" PlaceholderText="#FF5F57"
+                                                     TextChanged="OnColorHexChanged" />
+                                        </StackPanel>
+                                    </Flyout>
+                                </Button.Flyout>
+                            </Button>
+                        </Grid>
+                        <Grid Height="34" HorizontalAlignment="Stretch">
+                            <TextBlock Text="Secondary text" FontSize="14" VerticalAlignment="Center" />
+                            <Button x:Name="SecondaryColorSwatch" Content="" Width="24" Height="24" MinWidth="24"
+                                    HorizontalAlignment="Right" Padding="0" CornerRadius="12"
+                                    Background="#FF8E8E98" BorderBrush="#66FFFFFF" BorderThickness="1">
+                                <Button.Flyout>
+                                    <Flyout Placement="Bottom">
+                                        <StackPanel Width="180" Spacing="8">
+                                            <TextBlock Text="Secondary text color" FontSize="12" />
+                                            <ColorPicker x:Name="SecondaryColorPicker" ColorChanged="OnColorPickerChanged" IsAlphaEnabled="False" IsMoreButtonVisible="False" />
+                                            <TextBox x:Name="SecondaryColorBox" Text="#8E8E98" PlaceholderText="#8E8E98"
+                                                     TextChanged="OnColorHexChanged" />
+                                        </StackPanel>
+                                    </Flyout>
+                                </Button.Flyout>
+                            </Button>
+                        </Grid>
+                        <Grid Height="30" HorizontalAlignment="Stretch">
+                            <Button Content="Reset colors" Click="OnResetColorsClicked"
+                                    HorizontalAlignment="Right" FontSize="11" Padding="10,4" />
+                        </Grid>
+
+                        <StackPanel x:Name="AdvancedColorOptions" Spacing="8" Visibility="Collapsed">
+                            <TextBlock Text="Color presets" FontSize="12"
+                                       Foreground="{StaticResource VerciTextSecondaryBrush}" />
+                            <ScrollViewer HorizontalScrollBarVisibility="Auto" HorizontalScrollMode="Enabled">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Button Content="Verci Coral" Click="OnPresetClicked" Tag="#FFFFFF|#FF5F57|#8E8E98" />
+                                    <Button Content="Electric Cyan" Click="OnPresetClicked" Tag="#F0FAFF|#38BDF8|#64748B" />
+                                    <Button Content="Emerald" Click="OnPresetClicked" Tag="#F0FDF4|#34D399|#6B7280" />
+                                    <Button Content="Amber Gold" Click="OnPresetClicked" Tag="#FFFBEB|#FBBF24|#78716C" />
+                                    <Button Content="Monochrome" Click="OnPresetClicked" Tag="#FFFFFF|#D4D4D8|#52525B" />
+                                </StackPanel>
+                            </ScrollViewer>
+                            <StackPanel Spacing="6">
+                                <TextBlock x:Name="OpacityLabel" Text="Overlay Opacity: 95%" FontSize="12"
+                                           Foreground="{StaticResource VerciTextSecondaryBrush}" />
+                                <Slider x:Name="OpacitySlider" Minimum="20" Maximum="100" Value="95"
+                                        ValueChanged="OnOpacityChanged" />
+                            </StackPanel>
+                        </StackPanel>
+                        <TextBlock Text="The iPhone-screen styles always use their own colours."
+                                   FontSize="12" Foreground="{StaticResource VerciTextSecondaryBrush}"
+                                   TextWrapping="Wrap" Margin="0,8,0,0" />
+                    </StackPanel>
+
+                    <!-- SECTION 2: TYPOGRAPHY -->
+                    <StackPanel x:Name="SectionTypography" Spacing="14" Visibility="Collapsed">
+                        <TextBlock Text="Font" FontSize="20" FontWeight="SemiBold" />
+
+                        <TextBlock Text="Choose a typeface" FontSize="13" Foreground="{StaticResource VerciTextSecondaryBrush}" />
+                        <ListView x:Name="TypefaceCombo" Height="318" SelectionMode="Single"
+                                  SelectionChanged="OnTypefaceChanged" Background="Transparent"
+                                  BorderThickness="0" />
+                        <TextBlock Text="Windows uses a close system-font match for each Mac typeface."
+                                   FontSize="12" Foreground="{StaticResource VerciTextSecondaryBrush}"
+                                   TextWrapping="Wrap" />
+                    </StackPanel>
+
+                    <!-- SECTION 3: DISPLAYS & WINDOW -->
+                    <StackPanel x:Name="SectionDisplays" Width="274" Spacing="12" Margin="0,0,0,8"
+                                HorizontalAlignment="Left" Visibility="Collapsed">
+                        <Grid Width="274" Height="36" HorizontalAlignment="Left">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="80" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Show lyrics" FontSize="14" VerticalAlignment="Center" />
+                            <ToggleSwitch x:Name="ShowLyricsToggle" Grid.Column="1" Width="80" MinWidth="52" Height="32"
+                                          HorizontalAlignment="Right" VerticalAlignment="Center"
+                                          OnContent="" OffContent="" Toggled="OnShowLyricsToggled" />
+                        </Grid>
+                        <Grid Width="274" Height="40" HorizontalAlignment="Left">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="80" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                                <TextBlock Text="Keep the screen awake" FontSize="14" />
+                                <TextBlock Text="While music is playing." FontSize="12"
+                                           Foreground="{StaticResource VerciTextSecondaryBrush}" />
+                            </StackPanel>
+                            <ToggleSwitch x:Name="KeepAwakeToggle" Grid.Column="1" Width="80" MinWidth="52" Height="32"
+                                          HorizontalAlignment="Right" VerticalAlignment="Center"
+                                          OnContent="" OffContent="" Toggled="OnKeepAwakeToggled" />
+                        </Grid>
+                        <Border Height="1" Background="#332D2B34" />
+                        <TextBlock Text="Show on" FontSize="12" Margin="0,6,0,0"
+                                   Foreground="{StaticResource VerciTextSecondaryBrush}" />
+                        <StackPanel x:Name="MonitorsPanel" Width="274" Spacing="8" HorizontalAlignment="Left" />
+                    </StackPanel>
+
+                    <!-- SECTION 4: SYNC & DIAGNOSTICS -->
+                    <StackPanel x:Name="SectionDiagnostics" Spacing="14" Visibility="Collapsed">
+                        <TextBlock Text="Sync &amp; Diagnostics" FontSize="20" FontWeight="SemiBold" />
+                        <TextBlock Text="Spotify and Apple Music show their status up top, with the fix one click away. Lyrics early or late? Shift them per song."
+                                   FontSize="13" Foreground="{StaticResource VerciTextSecondaryBrush}" />
+
+                        <Border Background="{StaticResource VerciSurfaceBrush}" BorderBrush="{StaticResource VerciBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16">
+                            <StackPanel Spacing="12">
+                                <TextBlock Text="Overlay options" FontSize="14" FontWeight="SemiBold" />
+                                <ComboBox x:Name="PositionCombo" HorizontalAlignment="Stretch"
+                                          SelectionChanged="OnPositionChanged" />
+                                <Grid>
+                                    <TextBlock Text="Always on top" FontSize="13" VerticalAlignment="Center" />
+                                    <ToggleSwitch x:Name="AlwaysOnTopToggle" HorizontalAlignment="Right" Toggled="OnAlwaysOnTopToggled" />
+                                </Grid>
+                                <Grid>
+                                    <TextBlock Text="Minimize to system tray" FontSize="13" VerticalAlignment="Center" />
+                                    <ToggleSwitch x:Name="MinimizeTrayToggle" HorizontalAlignment="Right" Toggled="OnMinimizeTrayToggled" />
+                                </Grid>
+                                <Grid>
+                                    <TextBlock Text="Show tray icon" FontSize="13" VerticalAlignment="Center" />
+                                    <ToggleSwitch x:Name="ShowInTrayToggle" HorizontalAlignment="Right" Toggled="OnShowInTrayToggled" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="{StaticResource VerciSurfaceBrush}" BorderBrush="{StaticResource VerciBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16">
+                            <StackPanel Spacing="12">
+                                <TextBlock Text="Per-Song Lyric Timing Offset" FontSize="14" FontWeight="SemiBold" />
+                                <TextBlock x:Name="OffsetStatusText" Text="Current offset: 0 ms" FontSize="13" Foreground="{StaticResource VerciTextSecondaryBrush}" />
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Button Content="-500 ms" Click="OnShiftOffsetClicked" Tag="-500" />
+                                    <Button Content="-100 ms" Click="OnShiftOffsetClicked" Tag="-100" />
+                                    <Button Content="Reset" Click="OnShiftOffsetClicked" Tag="0" />
+                                    <Button Content="+100 ms" Click="OnShiftOffsetClicked" Tag="100" />
+                                    <Button Content="+500 ms" Click="OnShiftOffsetClicked" Tag="500" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="{StaticResource VerciSurfaceBrush}" BorderBrush="{StaticResource VerciBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16">
+                            <StackPanel Spacing="10">
+                                <TextBlock Text="Media &amp; Lyrics Actions" FontSize="14" FontWeight="SemiBold" />
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Button Content="Previous" Click="OnMediaPrevClicked" />
+                                    <Button Content="Play / Pause" Click="OnMediaPlayPauseClicked" />
+                                    <Button Content="Next" Click="OnMediaNextClicked" />
+                                    <Button Content="Retry Lyrics Lookup" Click="OnRetryLyricsClicked" />
+                                    <Button Content="Reset Settings" Click="OnResetSettingsClicked" />
+                                </StackPanel>
+                                <TextBlock x:Name="DiagDetailsText" FontSize="12" Foreground="{StaticResource VerciTextSecondaryBrush}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="#09090B" BorderBrush="{StaticResource VerciBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="12">
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="Activity Log" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource VerciTextSecondaryBrush}" />
+                                <TextBox x:Name="LogTextBox"
+                                         IsReadOnly="True"
+                                         AcceptsReturn="True"
+                                         TextWrapping="NoWrap"
+                                         Height="180"
+                                         FontFamily="Cascadia Code, Consolas"
+                                         FontSize="11"
+                                         Background="Transparent"
+                                         BorderThickness="0" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <StackPanel x:Name="SectionPlayerStatus" Spacing="12" Visibility="Collapsed">
+                        <TextBlock x:Name="PlayerStatusHeader" Text="Spotify" FontSize="20" FontWeight="SemiBold" />
+                        <TextBlock x:Name="PlayerStatusSummary" Text="Waiting for player status…" FontSize="13"
+                                   Foreground="{StaticResource VerciTextSecondaryBrush}" TextWrapping="Wrap" />
+
+                        <Border Background="#6818202C" BorderBrush="#554B5868" BorderThickness="1"
+                                CornerRadius="18" Padding="14">
+                            <StackPanel Spacing="14">
+                                <Grid ColumnSpacing="10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="20" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Ellipse x:Name="PlayerOpenDot" Width="14" Height="14" Fill="#555560" VerticalAlignment="Top" Margin="2,4,0,0" />
+                                    <StackPanel Grid.Column="1" Spacing="3">
+                                        <TextBlock x:Name="PlayerOpenText" Text="Player is open" FontSize="14" FontWeight="SemiBold" />
+                                        <TextBlock x:Name="PlayerOpenDetail" Text="Waiting for the player app." FontSize="12" Foreground="{StaticResource VerciTextSecondaryBrush}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Grid>
+                                <Grid ColumnSpacing="10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="20" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Ellipse x:Name="PlayerReadDot" Width="14" Height="14" Fill="#555560" VerticalAlignment="Top" Margin="2,4,0,0" />
+                                    <StackPanel Grid.Column="1" Spacing="3">
+                                        <TextBlock x:Name="PlayerReadText" Text="Verci can read what’s playing" FontSize="14" FontWeight="SemiBold" />
+                                        <TextBlock x:Name="PlayerReadDetail" Text="Windows media-session status will appear here." FontSize="12" Foreground="{StaticResource VerciTextSecondaryBrush}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Grid>
+                                <Grid ColumnSpacing="10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="20" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Ellipse x:Name="PlayerTrackDot" Width="14" Height="14" Fill="#555560" VerticalAlignment="Top" Margin="2,4,0,0" />
+                                    <StackPanel Grid.Column="1" Spacing="3">
+                                        <TextBlock x:Name="PlayerTrackText" Text="What’s playing" FontSize="14" FontWeight="SemiBold" />
+                                        <TextBlock x:Name="PlayerTrackDetail" Text="No current track." FontSize="12" Foreground="{StaticResource VerciTextSecondaryBrush}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Grid>
+                                <Grid ColumnSpacing="10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="20" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Ellipse x:Name="PlayerLyricsDot" Width="14" Height="14" Fill="#555560" VerticalAlignment="Top" Margin="2,4,0,0" />
+                                    <StackPanel Grid.Column="1" Spacing="3">
+                                        <TextBlock x:Name="PlayerLyricsText" Text="Lyrics found" FontSize="14" FontWeight="SemiBold" />
+                                        <TextBlock x:Name="PlayerLyricsDetail" Text="Lyrics status will appear here." FontSize="12" Foreground="{StaticResource VerciTextSecondaryBrush}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Grid>
+                                <Border Height="1" Background="#332D2B34" />
+                                <Grid ColumnSpacing="6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <Button Content="−1 s" Click="OnShiftOffsetClicked" Tag="-1000" Padding="8,4" />
+                                    <TextBlock x:Name="PlayerOffsetText" Grid.Column="1" Text="0 s · lyrics on their own timing"
+                                               FontSize="12" TextAlignment="Center" VerticalAlignment="Center"
+                                               Foreground="{StaticResource VerciTextSecondaryBrush}" />
+                                    <Button Grid.Column="2" Content="+1 s" Click="OnShiftOffsetClicked" Tag="1000" Padding="8,4" />
+                                </Grid>
+                                <TextBlock Text="Resets with the next song." FontSize="12"
+                                           Foreground="{StaticResource VerciTextSecondaryBrush}" />
+                                <Button Content="Refresh player status" Click="OnRefreshMediaStatusClicked"
+                                        HorizontalAlignment="Left" Padding="12,6" />
+                            </StackPanel>
+                        </Border>
+
+                        <TextBlock Text="Windows shares playback details through its media-session interface. It does not ask Verci for a separate player-reading permission, so there is no permission prompt to reset here."
+                                   FontSize="12" Foreground="{StaticResource VerciTextSecondaryBrush}"
+                                   TextWrapping="Wrap" />
+                    </StackPanel>
+
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+        <!-- Custom Top Bar -->
+        <Grid x:Name="TitleBarGrid"
+              Grid.Row="0"
+              Padding="12,0,160,0">
+            <Grid.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                    <GradientStop Color="#50101018" Offset="0" />
+                    <GradientStop Color="#50101018" Offset="0.52" />
+                    <GradientStop Color="#10030407" Offset="1" />
+                </LinearGradientBrush>
+            </Grid.Background>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Brand -->
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Top" Margin="0,15,0,0">
+                <TextBlock Text="Verci"
+                           FontSize="12"
+                           FontWeight="SemiBold"
+                           Foreground="{StaticResource VerciTextPrimaryBrush}"
+                           VerticalAlignment="Center" />
+            </StackPanel>
+
+            <!-- Floating navigation pill, matching the original top-center controls. -->
+            <Border Grid.ColumnSpan="3" Height="44" Margin="180,0,0,0"
+                    Background="#7E18202C" CornerRadius="22" Padding="6,2"
+                    HorizontalAlignment="Center" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="2">
+                    <Button x:Name="NavSizeBtn" Tag="0" Click="OnNavClicked" Content="Size"
+                            Background="Transparent" BorderThickness="0" CornerRadius="14" Padding="16,6" FontSize="12" />
+                    <Button x:Name="NavTypographyBtn" Tag="1" Click="OnNavClicked" Content="Font"
+                            Background="Transparent" BorderThickness="0" CornerRadius="14" Padding="16,6" FontSize="12" />
+                    <Button x:Name="NavDisplaysBtn" Tag="2" Click="OnNavClicked" Content="Screen"
+                            Background="Transparent" BorderThickness="0" CornerRadius="14" Padding="16,6" FontSize="12" />
+                    <Button x:Name="NavAestheticsBtn" Tag="3" Click="OnNavClicked" Content="Aesthetics"
+                            Background="Transparent" BorderThickness="0" CornerRadius="14" Padding="16,6" FontSize="12" />
+                </StackPanel>
+            </Border>
+
+            <!-- Player logos start monochrome and light up in color during playback. -->
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8"
+                        Margin="0" VerticalAlignment="Center">
+                <Border Height="50" Background="#55262A32" BorderBrush="#553F454F"
+                        BorderThickness="1" CornerRadius="25" Padding="4,2">
+                    <StackPanel Orientation="Horizontal" Spacing="0">
+                        <Button x:Name="SpotifyStatusBtn" Tag="Spotify" Click="OnStatusPillClicked"
+                                Width="42" Height="44" MinWidth="42" Padding="0"
+                                Background="Transparent" BorderThickness="0" CornerRadius="21"
+                                ToolTipService.ToolTip="Spotify status and diagnostics">
+                            <Grid>
+                                <Canvas Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <Ellipse x:Name="SpotifyLogoCircle" Width="24" Height="24" Fill="#C7C9CC" />
+                                    <Path x:Name="SpotifyLogoArc1" Data="M3.6,7.2 C8.4,5.3 15.6,5.8 20.4,8.2"
+                                          Stroke="#292A2D" StrokeThickness="1.9" />
+                                    <Path x:Name="SpotifyLogoArc2" Data="M4.8,12 C9,10.6 15,11 18.6,13"
+                                          Stroke="#292A2D" StrokeThickness="1.8" />
+                                    <Path x:Name="SpotifyLogoArc3" Data="M6,16.4 C9.6,15.2 13.8,15.8 16.4,17.3"
+                                          Stroke="#292A2D" StrokeThickness="1.7" />
+                                </Canvas>
+                            </Grid>
+                        </Button>
+
+                        <Button x:Name="AppleStatusBtn" Tag="Apple Music" Click="OnStatusPillClicked"
+                                Width="42" Height="44" MinWidth="42" Padding="0"
+                                Background="Transparent" BorderThickness="0" CornerRadius="21"
+                                ToolTipService.ToolTip="Apple Music status and diagnostics">
+                            <Grid>
+                                <Border x:Name="AppleLogoTile" Width="24" Height="24" CornerRadius="6"
+                                        Background="#64666A"
+                                        HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <FontIcon x:Name="AppleLogoGlyph" Glyph="&#xE189;" FontSize="15" Foreground="#F0F1F2"
+                                              HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                            </Grid>
+                        </Button>
+                    </StackPanel>
+                </Border>
+
+                <Border Height="50" Background="#55262A32" BorderBrush="#553F454F"
+                        BorderThickness="1" CornerRadius="25" Padding="4,2">
+                    <StackPanel Orientation="Horizontal" Spacing="0">
+                        <ToggleButton x:Name="OverlayMasterToggle" IsChecked="True"
+                                      Click="OnOverlayToggleClicked"
+                                      Width="42" Height="44" MinWidth="42" Padding="0"
+                                      Background="Transparent" BorderThickness="0" CornerRadius="21"
+                                      ToolTipService.ToolTip="Toggle lyrics overlay">
+                            <FontIcon Glyph="&#xE72E;" FontSize="17" />
+                        </ToggleButton>
+
+                        <Button x:Name="RefreshLyricsButton" Click="OnRetryLyricsClicked"
+                                Width="42" Height="44" MinWidth="42" Padding="0"
+                                Background="Transparent" BorderThickness="0" CornerRadius="21"
+                                ToolTipService.ToolTip="Refresh synced lyrics">
+                            <FontIcon Glyph="&#xE72C;" FontSize="17" />
+                        </Button>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Grid>
+
+    </Grid>
+</Window>

@@ -1,0 +1,31 @@
+<Application
+    x:Class="Verci.App"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    RequestedTheme="Dark">
+
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- Verci Dark Palette -->
+            <Color x:Key="VerciBgColor">#0D0D10</Color>
+            <Color x:Key="VerciSurfaceColor">#15151A</Color>
+            <Color x:Key="VerciSurfaceElevatedColor">#1C1C22</Color>
+            <Color x:Key="VerciBorderColor">#272730</Color>
+            <Color x:Key="VerciAccentColor">#FF5F57</Color>
+            <Color x:Key="VerciTextPrimaryColor">#F5F5F7</Color>
+            <Color x:Key="VerciTextSecondaryColor">#8E8E98</Color>
+
+            <SolidColorBrush x:Key="VerciBgBrush" Color="{StaticResource VerciBgColor}" />
+            <SolidColorBrush x:Key="VerciSurfaceBrush" Color="{StaticResource VerciSurfaceColor}" />
+            <SolidColorBrush x:Key="VerciSurfaceElevatedBrush" Color="{StaticResource VerciSurfaceElevatedColor}" />
+            <SolidColorBrush x:Key="VerciBorderBrush" Color="{StaticResource VerciBorderColor}" />
+            <SolidColorBrush x:Key="VerciAccentBrush" Color="{StaticResource VerciAccentColor}" />
+            <SolidColorBrush x:Key="VerciTextPrimaryBrush" Color="{StaticResource VerciTextPrimaryColor}" />
+            <SolidColorBrush x:Key="VerciTextSecondaryBrush" Color="{StaticResource VerciTextSecondaryColor}" />
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>
