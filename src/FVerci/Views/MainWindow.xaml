@@ -6,7 +6,12 @@
     xmlns:tb="using:H.NotifyIcon"
     Title="Verci">
 
-    <Grid Background="#030407">
+    <Grid x:Name="RootGrid" Background="#030407">
+        <Grid.KeyboardAccelerators>
+            <KeyboardAccelerator Key="F"
+                                 Modifiers="Control, Shift"
+                                 Invoked="OnToggleLyricsOverlayShortcut" />
+        </Grid.KeyboardAccelerators>
         <Grid.RowDefinitions>
             <RowDefinition Height="70" />
             <RowDefinition Height="*" />

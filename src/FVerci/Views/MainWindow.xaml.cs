@@ -3,6 +3,7 @@ using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
+using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Shapes;
 using CommunityToolkit.Mvvm.Input;
@@ -108,6 +109,29 @@ public sealed partial class MainWindow : Window
             _trayIconImage = null;
         };
         RefreshLogBox();
+    }
+
+    private void OnToggleLyricsOverlayShortcut(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
+    {
+        ToggleLyricsOverlay();
+        args.Handled = true;
+    }
+
+    private void ToggleLyricsOverlay()
+    {
+        SetOverlayEnabled(!_coordinator.Settings.Current.OverlayEnabled);
+    }
+
+    private void SetOverlayEnabled(bool enabled)
+    {
+        _suppressUiEvents = true;
+        OverlayMasterToggle.IsChecked = enabled;
+        ShowLyricsToggle.IsOn = enabled;
+        _suppressUiEvents = false;
+
+        _coordinator.Settings.Current.OverlayEnabled = enabled;
+        _coordinator.Settings.Save();
+        BuildTrayMenu();
     }
 
     private void BuildStyleCards()
@@ -345,10 +369,7 @@ public sealed partial class MainWindow : Window
         toggleOverlay.Command = new RelayCommand(() =>
         {
             AppLogger.Info("tray: overlay toggle selected");
-            _coordinator.Settings.Current.OverlayEnabled = !_coordinator.Settings.Current.OverlayEnabled;
-            _coordinator.Settings.Save();
-            LoadSettingsIntoUi();
-            BuildTrayMenu();
+            ToggleLyricsOverlay();
         });
         TrayMenu.Items.Add(toggleOverlay);
 
@@ -836,24 +857,14 @@ public sealed partial class MainWindow : Window
     private void OnOverlayToggleClicked(object sender, RoutedEventArgs e)
     {
         bool on = OverlayMasterToggle.IsChecked == true;
-        _suppressUiEvents = true;
-        ShowLyricsToggle.IsOn = on;
-        _suppressUiEvents = false;
-        _coordinator.Settings.Current.OverlayEnabled = on;
-        _coordinator.Settings.Save();
-        BuildTrayMenu();
+        SetOverlayEnabled(on);
     }
 
     private void OnShowLyricsToggled(object sender, RoutedEventArgs e)
     {
         if (_suppressUiEvents) return;
         bool on = ShowLyricsToggle.IsOn;
-        _suppressUiEvents = true;
-        OverlayMasterToggle.IsChecked = on;
-        _suppressUiEvents = false;
-        _coordinator.Settings.Current.OverlayEnabled = on;
-        _coordinator.Settings.Save();
-        BuildTrayMenu();
+        SetOverlayEnabled(on);
     }
 
     private void OnMatchAlbumToggled(object sender, RoutedEventArgs e)

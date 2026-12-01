@@ -18,6 +18,7 @@ The logo is named **Cloister Black F**. It is the gold F mark shown above and us
 - Match lyric colours to album art or use custom colours.
 - Change typeface and lyric size, with a live preview.
 - Show player, track, and lyric timing status.
+- Press Ctrl+Shift+F to show or hide the lyrics overlay.
 
 ## Made with
 
